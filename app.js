@@ -123,7 +123,7 @@
     const out = [];
     const o = state.overlap;
     if (o.conflicts.length) {
-      out.push(`<div class="conflict-card" data-testid="conflict-warnings"><h4>⚠ Time conflict warning (heuristic)</h4>` +
+      out.push(`<div class="conflict-card" data-testid="conflict-warnings"><h4>Time conflict warning (heuristic)</h4>` +
         o.conflicts.map((c) => `<div class="conflict-item" data-testid="conflict-item"><strong>${esc(c.volName)}</strong> is assigned to <strong>${esc(c.a.name)}</strong> (${esc(c.a.slot)}) and <strong>${esc(c.b.name)}</strong> (${esc(c.b.slot)}), whose times overlap. The solver treats times as plain labels and does not prevent clashes — reassign one of these if the times are right.</div>`).join('') +
         `</div>`);
     }
@@ -160,7 +160,7 @@
       const chips = [];
       (assignedByShift[sh.id] || []).forEach((a) => {
         const v = sol.volById[a.vol];
-        chips.push(`<span class="chip${a.pref === 'preferred' ? ' pref' : ''}" data-testid="chip-${sh.id}-${a.vol}">${a.pref === 'preferred' ? '<span class="star">★</span> ' : ''}${esc(v.name)}</span>`);
+        chips.push(`<span class="chip${a.pref === 'preferred' ? ' pref' : ''}" data-testid="chip-${sh.id}-${a.vol}">${esc(v.name)}</span>`);
       });
       for (let i = 0; i < missing; i++) chips.push('<span class="chip empty">open seat</span>');
       return `<div class="shift-card${missing ? ' short' : ''}" data-testid="shift-${sh.id}">
@@ -215,7 +215,7 @@
           html += '<td><button class="cell na" data-testid="cell-na" tabindex="-1" title="Not qualified for this role" disabled>·</button></td>';
         } else {
           const av = model.availabilityOf(sc, v.id, s.id);
-          const mark = av === 'preferred' ? '★' : av === 'available' ? '✓' : '·';
+          const mark = av === 'preferred' ? 'P' : av === 'available' ? 'A' : '–';
           html += `<td><button class="cell ${av}" data-cell="${v.id}|${s.id}" data-testid="cell-${v.id}-${s.id}" data-state="${av}" title="${v.name} × ${s.name}: ${av}">${mark}</button></td>`;
         }
       });
@@ -279,7 +279,7 @@
     let edges = '';
     for (const a of sol.assignments) {
       const pref = a.pref === 'preferred';
-      edges += `<line x1="${xL + 10}" y1="${vy[a.vol]}" x2="${xR - 10}" y2="${sy[a.shift]}" stroke="${pref ? '#14655a' : '#b45309'}" stroke-width="${pref ? 3 : 1.6}" opacity="0.75"/>`;
+      edges += `<line x1="${xL + 10}" y1="${vy[a.vol]}" x2="${xR - 10}" y2="${sy[a.shift]}" stroke="${pref ? '#15171a' : '#9c3a19'}" stroke-width="${pref ? 2.4 : 1.2}" opacity="0.8"/>`;
     }
     let vNodes = '';
     for (const v of vols) {
@@ -295,7 +295,7 @@
       const got = sol.fill[s.id];
       const short = got < s.capacity;
       sNodes += `<g data-testid="flownode-${s.id}">
-        <rect x="${xR - 13}" y="${sy[s.id] - 13}" width="26" height="26" rx="6" fill="${short ? '#fdf6ec' : '#dcebe6'}" stroke="${short ? '#b45309' : '#20242b'}" stroke-width="1.5"/>
+        <rect x="${xR - 13}" y="${sy[s.id] - 13}" width="26" height="26" rx="6" fill="none" stroke="${short ? '#9c3a19' : '#15171a'}" stroke-width="1.2"/>
         <text x="${xR}" y="${sy[s.id] + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#20242b">${got}/${s.capacity}</text>
         <text x="${xR + 22}" y="${sy[s.id] + 4}" text-anchor="start" font-size="12" fill="#20242b">${esc(s.name)}</text>
       </g>`;
@@ -379,7 +379,7 @@
       <thead><tr><th>Role</th><th>Seats demanded</th><th>Max coverable</th><th>Qualified people</th><th>Verdict</th></tr></thead>
       <tbody>${diag.map((d) => `<tr data-testid="diag-${esc(d.role)}">
         <td>${esc(d.role)}</td><td>${d.seats}</td><td>${d.supply}</td><td>${d.qualifiedCount}</td>
-        <td>${d.shortage > 0 ? `<strong style="color:var(--danger)">structural shortage of ${d.shortage}</strong>` : '<span style="color:var(--pine-dark)">covered on paper</span>'}</td>
+        <td>${d.shortage > 0 ? `<strong style="color:var(--danger)">structural shortage of ${d.shortage}</strong>` : '<span style="color:var(--ink-2)">covered on paper</span>'}</td>
       </tr>`).join('')}</tbody></table>`;
     $('#audit-preview').textContent = auditText(state.solution);
   }
@@ -407,7 +407,7 @@
     const sc = state.scenario;
     const rows = sc.shifts.map((sh) => {
       const people = sol.assignments.filter((a) => a.shift === sh.id)
-        .map((a) => sol.volById[a.vol].name + (a.pref === 'preferred' ? ' ★' : ''));
+        .map((a) => sol.volById[a.vol].name + (a.pref === 'preferred' ? ' (preferred)' : ''));
       const missing = sh.capacity - sol.fill[sh.id];
       for (let i = 0; i < missing; i++) people.push('(open seat)');
       return `<tr><td>${esc(sh.name)}</td><td>${esc(sh.slot)}</td><td>${esc(sh.role)}</td><td>${sol.fill[sh.id]}/${sh.capacity}</td><td>${esc(people.join(', '))}</td></tr>`;
@@ -423,7 +423,7 @@
     const loads = sc.volunteers.map((v) => `${esc(v.name)} ${sol.loads[v.id]}/${v.maxShifts}`).join(' · ');
     $('#print-handout').innerHTML = `
       <h1>FairFlow roster — ${esc(sc.title)}</h1>
-      <p class="ph-meta">Generated locally ${new Date().toLocaleString()} · mode: ${sol.fairnessWeight > 0 ? `fairness weight ${sol.fairnessWeight}` : 'pure preference'} · ${m.filled}/${m.totalSeats} seats filled (${pct(m.fillRate)}), ${m.unfilledCount} open · ★ = volunteer preferred this slot</p>
+      <p class="ph-meta">Generated locally ${new Date().toLocaleString()} · mode: ${sol.fairnessWeight > 0 ? `fairness weight ${sol.fairnessWeight}` : 'pure preference'} · ${m.filled}/${m.totalSeats} seats filled (${pct(m.fillRate)}), ${m.unfilledCount} open · bold names preferred this slot</p>
       <table class="ph-table"><thead><tr><th>Shift</th><th>When</th><th>Role</th><th>Filled</th><th>Assigned</th></tr></thead><tbody>${rows}</tbody></table>
       ${conflictLines.length ? `<h2>Time conflict check (heuristic)</h2><ul>${conflictLines.join('')}</ul>` : ''}
       <h2>Open seats and what would fix them</h2>
