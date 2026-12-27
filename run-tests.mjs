@@ -286,6 +286,10 @@ function oracle(scenario, fairnessWeight) {
   eq('plan.cmp.diffDays', plan.compareSlots(S('Sat 08:00–12:00'), S('Sun 08:00–12:00')).overlap, false);
   eq('plan.cmp.overnightCrossDay', plan.compareSlots(S('Sat 22:00–02:00'), S('Sun 01:00–03:00')).overlap, true);
   eq('plan.cmp.overnightNoClash', plan.compareSlots(S('Sat 22:00–02:00'), S('Sun 03:00–05:00')).overlap, false);
+  eq('plan.cmp.sundayNightSpillsIntoMonday', plan.compareSlots(S('Sun 22:00–02:00'), S('Mon 00:30–02:00')).overlap, true);
+  eq('plan.cmp.sundayNightOrderIndependent', plan.compareSlots(S('Mon 00:30–02:00'), S('Sun 22:00–02:00')).overlap, true);
+  eq('plan.cmp.sundayNightClearOfMondayMorning', plan.compareSlots(S('Sun 22:00–02:00'), S('Mon 03:00–05:00')).overlap, false);
+  eq('plan.cmp.sundayNightClearOfSundayDay', plan.compareSlots(S('Sun 22:00–02:00'), S('Sun 08:00–12:00')).overlap, false);
   const dayVsNone = plan.compareSlots(S('Sat 08:00–12:00'), S('08:00–12:00'));
   eq('plan.cmp.dayVsNone.unknown', dayVsNone.overlap, null);
   check('plan.cmp.dayVsNone.reason', !!dayVsNone.reason);
@@ -318,6 +322,20 @@ function oracle(scenario, fairnessWeight) {
   const res3 = plan.overlapCheck(sc, [{ vol: 'a', shift: 's1' }, { vol: 'a', shift: 's3' }]);
   eq('plan.overlap.unparseableIsUnchecked', res3.unchecked.length, 1);
   eq('plan.overlap.unparseableNotConflict', res3.conflicts.length, 0);
+  // A Sunday-night shift that runs past midnight clashes with a Monday-early
+  // one: the week grid has to wrap, or the clash is reported as proven-clear.
+  const wrap = {
+    id: 'w', title: 'W',
+    volunteers: [{ id: 'a', name: 'A Person', roles: ['r'], maxShifts: 5 }],
+    shifts: [
+      { id: 's1', name: 'Sunday close', slot: 'Sun 22:00–02:00', role: 'r', capacity: 1 },
+      { id: 's2', name: 'Monday open', slot: 'Mon 00:30–02:00', role: 'r', capacity: 1 },
+    ],
+    availability: {},
+  };
+  const res4 = plan.overlapCheck(wrap, [{ vol: 'a', shift: 's1' }, { vol: 'a', shift: 's2' }]);
+  eq('plan.overlap.sundayNightConflict', res4.conflicts.length, 1);
+  eq('plan.overlap.sundayNightNotUnchecked', res4.unchecked.length, 0);
 }
 
 // ---------- 15. Plan: scenario validation (import) ------------------------------
