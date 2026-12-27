@@ -17,7 +17,8 @@
  *   SEP  : "-", "–", "—" or "to"
  * Overnight: when END <= START the range is read as crossing midnight
  * (END += 24h). Day-labelled overnight ranges are compared in absolute
- * week minutes, so "Sat 22:00–02:00" correctly overlaps "Sun 01:00–03:00".
+ * week minutes, so "Sat 22:00–02:00" correctly overlaps "Sun 01:00–03:00",
+ * and a Sunday-night range is also compared against the next Monday.
  *
  * Pure module: runs in the browser (window.FairFlowPlan) and in Node.
  */
@@ -101,7 +102,15 @@
       return { overlap: pa.start < pb.end && pb.start < pa.end };
     }
     var a = weekRange(pa), b = weekRange(pb);
-    return { overlap: a[0] < b[1] && b[0] < a[1] };
+    // A Sunday-night range runs past the end of the week grid (Mon 00:00 is
+    // 10080), so it has to be compared against the neighbouring week too;
+    // otherwise "Sun 22:00-02:00" looks disjoint from "Mon 00:30-02:00".
+    var WEEK = 7 * 1440;
+    for (var k = -1; k <= 1; k++) {
+      var off = k * WEEK;
+      if (a[0] < b[1] + off && b[0] + off < a[1]) return { overlap: true };
+    }
+    return { overlap: false };
   }
 
   // overlapCheck(scenario, assignments) -> { conflicts: [...], unchecked: [...] }
