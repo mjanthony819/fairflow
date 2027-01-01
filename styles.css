@@ -38,8 +38,7 @@ a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3p
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 15px 32px;
-  border-bottom: 1px solid var(--rule-strong);
+  padding: 20px 32px 14px;
   background: var(--paper);
 }
 .wordmark { display: block; }
@@ -52,10 +51,32 @@ a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3p
 }
 .tagline { margin: 1px 0 0; color: var(--ink-2); font-size: 12.5px; }
 
+.controlbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 32px 13px;
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--paper);
+}
+.controlbar select {
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: 2px 20px 3px 0;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: right 7px center, right 2px center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.controlbar select:focus { outline: 1px solid var(--ink); outline-offset: 2px; }
+.controlbar .btn.ghost { border-color: var(--rule-strong); padding: 6px 12px; }
+.controlbar .control > span { font-size: 12px; }
+
 .tabs {
   display: flex;
   gap: 22px;
-  justify-content: center;
+  justify-content: flex-start;
   border: 0;
   border-bottom: 1px solid var(--rule);
   background: transparent;
@@ -422,6 +443,8 @@ footer p { margin: 0; max-width: 90ch; }
   .topbar { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 20px 12px; }
   .tabs { justify-content: flex-start; flex-wrap: wrap; gap: 8px 16px; padding: 10px 20px 9px; }
   .controls { justify-content: space-between; gap: 10px 14px; }
+  .controlbar { padding: 0 20px 12px; justify-content: flex-start; }
+  .controls { justify-content: flex-start; }
   .control { flex: 1 1 auto; }
   .control select { min-width: 0; width: 100%; max-width: 100%; }
   .control input[type="range"] { width: 100px; }
